@@ -49,3 +49,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs ch-lohn-netto
 - 本試算為法定社會保險與 BVG 養老金扣除（Brutto→Netto），不含各州所得稅與外籍人士源泉稅（Quellensteuer）。
 - 由常駐「GH 發布員」接手單線建倉、推送、啟用 Pages 與投遞 `directory-queue`。
 - 日後轉正（移除 `Beta`）前須補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T21:52:47.341Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/ch-lohn-netto（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/ch-lohn-netto/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs ch-lohn-netto --sync --queue` 投遞至 `webApps` 待合批收錄。
