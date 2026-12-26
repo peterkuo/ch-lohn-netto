@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="CH Brutto-Netto Salary — offline Swiss payroll deduction calculator for AHV/IV/EO (5.3%), ALV (1.1% up to 148.2k), NBU, KTG, and BVG age-band pension (2025–2026).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CH Brutto-Netto Salary">
+  <meta property="og:description" content="Calculate Swiss net take-home salary offline from Brutto to Netto with 2025–2026 AHV, ALV, NBU, KTG, and BVG constants.">
+  <title>CH Brutto-Netto Salary</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">CH Brutto-Netto Salary</strong>
+          <span class="region-badge" data-text="regionBadge">CH Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated Monthly Net</span>
+        <span id="deductionRatePill" class="rate-pill" dir="ltr">−12.0%</span>
+      </div>
+      <div class="hero-metric">
+        <output id="monthlyNetValue" dir="ltr">CHF 0</output>
+        <span id="perMonthLabel" class="sub-metric"></span>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="muted" data-text="annualNetLabel">Annual Net</span>
+          <strong id="annualNetValue" class="num" dir="ltr">CHF 0</strong>
+        </div>
+        <div class="stat-item">
+          <span class="muted" data-text="annualGrossLabel">Annual Gross</span>
+          <strong id="annualGrossValue" class="num" dir="ltr">CHF 0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="basisLabel">Salary input basis</span>
+        <div class="basis-row" role="group">
+          <button type="button" class="basis-btn" data-basis="annual" data-text="basisAnnual">Annual</button>
+          <button type="button" class="basis-btn" data-basis="monthly12" data-text="basisMonthly12">Monthly ×12</button>
+          <button type="button" class="basis-btn" data-basis="monthly13" data-text="basisMonthly13">Monthly ×13</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="salaryInput" id="salaryLabel" class="label" data-text="salaryLabelAnnual">Gross salary (CHF / year)</label>
+        <div class="stepper">
+          <button id="salaryDown" type="button" aria-label="Decrease salary">−1k</button>
+          <input id="salaryInput" type="number" inputmode="numeric" min="0" max="1000000" step="500" value="96000">
+          <button id="salaryUp" type="button" aria-label="Increase salary">+1k</button>
+        </div>
+        <input id="salaryRange" type="range" min="18000" max="250000" step="1000" value="96000" aria-label="Annual gross salary slider">
+        <small id="salaryEquiv" class="muted num"></small>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="bvgAgeLabel">BVG / LPP Age Band (2nd Pillar)</span>
+        <div class="age-grid" role="group">
+          <button type="button" class="seg-btn" data-age-band="25-34">
+            <strong data-text="bvgAge25">25–34</strong>
+            <small data-text="bvgSub25">7% (3.5% EE)</small>
+          </button>
+          <button type="button" class="seg-btn" data-age-band="35-44">
+            <strong data-text="bvgAge35">35–44</strong>
+            <small data-text="bvgSub35">10% (5.0% EE)</small>
+          </button>
+          <button type="button" class="seg-btn" data-age-band="45-54">
+            <strong data-text="bvgAge45">45–54</strong>
+            <small data-text="bvgSub45">15% (7.5% EE)</small>
+          </button>
+          <button type="button" class="seg-btn" data-age-band="55-65">
+            <strong data-text="bvgAge55">55–65</strong>
+            <small data-text="bvgSub55">18% (9.0% EE)</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="ins-grid">
+        <div class="ins-box">
+          <span class="label" data-text="nbuTitle">NBU (Non-occupational accident)</span>
+          <div class="ins-controls">
+            <button id="nbuToggle" type="button" class="toggle-btn" aria-pressed="true" data-text="nbuOn">Active (≥ 8h/wk)</button>
+            <div class="mini-stepper">
+              <button id="nbuDown" type="button" aria-label="Decrease NBU rate">−</button>
+              <input id="nbuRate" type="number" inputmode="decimal" min="0" max="5" step="0.1" value="0.8" aria-label="NBU rate percent">
+              <span class="unit">%</span>
+              <button id="nbuUp" type="button" aria-label="Increase NBU rate">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ins-box">
+          <span class="label" data-text="ktgTitle">KTG (Daily sickness)</span>
+          <div class="ins-controls">
+            <button id="ktgToggle" type="button" class="toggle-btn" aria-pressed="true" data-text="ktgOn">Active</button>
+            <div class="mini-stepper">
+              <button id="ktgDown" type="button" aria-label="Decrease KTG rate">−</button>
+              <input id="ktgRate" type="number" inputmode="decimal" min="0" max="5" step="0.1" value="0.5" aria-label="KTG rate percent">
+              <span class="unit">%</span>
+              <button id="ktgUp" type="button" aria-label="Increase KTG rate">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="breakdownTitle">Payslip Breakdown (Lohnabrechnung)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legNet">Net</span></span>
+          <span class="leg-item"><i class="swatch swatch-social"></i><span data-text="legSocial">AHV/ALV</span></span>
+          <span class="leg-item"><i class="swatch swatch-ins"></i><span data-text="legIns">NBU/KTG</span></span>
+          <span class="leg-item"><i class="swatch swatch-bvg"></i><span data-text="legBvg">BVG</span></span>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <svg id="breakdownSvg" viewBox="0 0 600 28" role="img" aria-label="Salary split bar"></svg>
+      </div>
+
+      <div class="payslip-table" role="table">
+        <div class="ps-row ps-head" role="row">
+          <span role="columnheader" data-text="colItem">Item</span>
+          <span role="columnheader" class="num-col" data-text="colAnnual">Annual</span>
+          <span role="columnheader" class="num-col" id="colMonthlyHead">Monthly</span>
+        </div>
+        <div class="ps-row" role="row">
+          <span data-text="rowGross">Gross salary (Brutto)</span>
+          <strong id="psGrossYr" class="num-col num" dir="ltr">CHF 0</strong>
+          <strong id="psGrossMo" class="num-col num" dir="ltr">CHF 0</strong>
+        </div>
+        <div class="ps-row ps-ded" role="row">
+          <span data-text="rowAhv">AHV / IV / EO (5.30%)</span>
+          <span id="psAhvYr" class="num-col num" dir="ltr">−CHF 0</span>
+          <span id="psAhvMo" class="num-col num" dir="ltr">−CHF 0</span>
+        </div>
+        <div class="ps-row ps-ded" role="row">
+          <span id="psAlvLabel">ALV (1.10% up to 148.2k)</span>
+          <span id="psAlvYr" class="num-col num" dir="ltr">−CHF 0</span>
+          <span id="psAlvMo" class="num-col num" dir="ltr">−CHF 0</span>
+        </div>
+        <div class="ps-row ps-ded" role="row">
+          <span id="psNbuLabel">NBU</span>
+          <span id="psNbuYr" class="num-col num" dir="ltr">−CHF 0</span>
+          <span id="psNbuMo" class="num-col num" dir="ltr">−CHF 0</span>
+        </div>
+        <div class="ps-row ps-ded" role="row">
+          <span id="psKtgLabel">KTG</span>
+          <span id="psKtgYr" class="num-col num" dir="ltr">−CHF 0</span>
+          <span id="psKtgMo" class="num-col num" dir="ltr">−CHF 0</span>
+        </div>
+        <div class="ps-row ps-ded" role="row">
+          <span id="psBvgLabel">BVG / LPP</span>
+          <span id="psBvgYr" class="num-col num" dir="ltr">−CHF 0</span>
+          <span id="psBvgMo" class="num-col num" dir="ltr">−CHF 0</span>
+        </div>
+        <div class="ps-row ps-total" role="row">
+          <strong data-text="rowNet">Net salary (Netto)</strong>
+          <strong id="psNetYr" class="num-col num accent-text" dir="ltr">CHF 0</strong>
+          <strong id="psNetMo" class="num-col num accent-text" dir="ltr">CHF 0</strong>
+        </div>
+      </div>
+
+      <p id="bvgCoordNote" class="coord-note num"></p>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy payslip summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Constants</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="bvgPlanHeading">BVG / LPP Plan Mode (2nd Pillar)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-bvg-mode="obligatorium" data-text="bvgPlanOblig">Statutory Minimum (cap CHF 90'720 · 50/50 split)</button>
+        <button type="button" class="rule-btn" data-bvg-mode="ueberobligatorium" data-text="bvgPlanUber">Extended Plan / Überobligatorium (uncapped · 50/50)</button>
+        <button type="button" class="rule-btn" data-bvg-mode="under25" data-text="bvgPlanUnder25">Age 18–24 / Risk-only (0% retirement credit)</button>
+      </div>
+      <p data-text="bvgPlanHelp"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; 2025–2026 Constants</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="ch-lohn-netto.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ch-lohn-netto&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>

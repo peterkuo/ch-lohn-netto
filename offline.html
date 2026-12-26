@@ -1,0 +1,1762 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="CH Brutto-Netto Salary — offline Swiss payroll deduction calculator for AHV/IV/EO (5.3%), ALV (1.1% up to 148.2k), NBU, KTG, and BVG age-band pension (2025–2026).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CH Brutto-Netto Salary">
+  <meta property="og:description" content="Calculate Swiss net take-home salary offline from Brutto to Netto with 2025–2026 AHV, ALV, NBU, KTG, and BVG constants.">
+  <title>CH Brutto-Netto Salary</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --social: #8b6d3f;
+  --ins: #5c7585;
+  --bvg: #a63429;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rate-pill {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#monthlyNetValue {
+  font-size: clamp(2rem, 7vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.94rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.stat-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.basis-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.basis-btn {
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 6px;
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.basis-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-size: 1.08rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.age-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.ins-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ins-box {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.ins-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.toggle-btn {
+  flex: 1 1 7.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 8px;
+  min-height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.toggle-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.mini-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.mini-stepper button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  font-weight: 700;
+}
+
+.mini-stepper input[type="number"] {
+  width: 3.6rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.mini-stepper .unit {
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding-inline-end: 2px;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.swatch-net { background: var(--accent) }
+.swatch-social { background: var(--social) }
+.swatch-ins { background: var(--ins) }
+.swatch-bvg { background: var(--bvg) }
+
+.bar-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+#breakdownSvg {
+  display: block;
+  width: 100%;
+  height: 22px;
+}
+
+.payslip-table {
+  display: grid;
+  gap: 2px;
+}
+
+.ps-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+
+.ps-row > span:first-child,
+.ps-row > strong:first-child {
+  overflow-wrap: anywhere;
+}
+
+.ps-head {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.ps-ded > span:first-child { color: var(--muted) }
+
+.ps-total {
+  border-bottom: 0;
+  padding-top: 8px;
+  font-size: 0.94rem;
+}
+
+.num-col {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.coord-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .hero-stats { grid-template-columns: 1fr }
+  .age-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ins-grid { grid-template-columns: 1fr }
+  .ps-row { font-size: 0.82rem; gap: 4px }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share { display: block; width: 100%; margin-top: .75rem; background: var(--soft); overflow-wrap: anywhere; font-weight: 600 }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">CH Brutto-Netto Salary</strong>
+          <span class="region-badge" data-text="regionBadge">CH Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated Monthly Net</span>
+        <span id="deductionRatePill" class="rate-pill" dir="ltr">−12.0%</span>
+      </div>
+      <div class="hero-metric">
+        <output id="monthlyNetValue" dir="ltr">CHF 0</output>
+        <span id="perMonthLabel" class="sub-metric"></span>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="muted" data-text="annualNetLabel">Annual Net</span>
+          <strong id="annualNetValue" class="num" dir="ltr">CHF 0</strong>
+        </div>
+        <div class="stat-item">
+          <span class="muted" data-text="annualGrossLabel">Annual Gross</span>
+          <strong id="annualGrossValue" class="num" dir="ltr">CHF 0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="basisLabel">Salary input basis</span>
+        <div class="basis-row" role="group">
+          <button type="button" class="basis-btn" data-basis="annual" data-text="basisAnnual">Annual</button>
+          <button type="button" class="basis-btn" data-basis="monthly12" data-text="basisMonthly12">Monthly ×12</button>
+          <button type="button" class="basis-btn" data-basis="monthly13" data-text="basisMonthly13">Monthly ×13</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="salaryInput" id="salaryLabel" class="label" data-text="salaryLabelAnnual">Gross salary (CHF / year)</label>
+        <div class="stepper">
+          <button id="salaryDown" type="button" aria-label="Decrease salary">−1k</button>
+          <input id="salaryInput" type="number" inputmode="numeric" min="0" max="1000000" step="500" value="96000">
+          <button id="salaryUp" type="button" aria-label="Increase salary">+1k</button>
+        </div>
+        <input id="salaryRange" type="range" min="18000" max="250000" step="1000" value="96000" aria-label="Annual gross salary slider">
+        <small id="salaryEquiv" class="muted num"></small>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="bvgAgeLabel">BVG / LPP Age Band (2nd Pillar)</span>
+        <div class="age-grid" role="group">
+          <button type="button" class="seg-btn" data-age-band="25-34">
+            <strong data-text="bvgAge25">25–34</strong>
+            <small data-text="bvgSub25">7% (3.5% EE)</small>
+          </button>
+          <button type="button" class="seg-btn" data-age-band="35-44">
+            <strong data-text="bvgAge35">35–44</strong>
+            <small data-text="bvgSub35">10% (5.0% EE)</small>
+          </button>
+          <button type="button" class="seg-btn" data-age-band="45-54">
+            <strong data-text="bvgAge45">45–54</strong>
+            <small data-text="bvgSub45">15% (7.5% EE)</small>
+          </button>
+          <button type="button" class="seg-btn" data-age-band="55-65">
+            <strong data-text="bvgAge55">55–65</strong>
+            <small data-text="bvgSub55">18% (9.0% EE)</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="ins-grid">
+        <div class="ins-box">
+          <span class="label" data-text="nbuTitle">NBU (Non-occupational accident)</span>
+          <div class="ins-controls">
+            <button id="nbuToggle" type="button" class="toggle-btn" aria-pressed="true" data-text="nbuOn">Active (≥ 8h/wk)</button>
+            <div class="mini-stepper">
+              <button id="nbuDown" type="button" aria-label="Decrease NBU rate">−</button>
+              <input id="nbuRate" type="number" inputmode="decimal" min="0" max="5" step="0.1" value="0.8" aria-label="NBU rate percent">
+              <span class="unit">%</span>
+              <button id="nbuUp" type="button" aria-label="Increase NBU rate">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ins-box">
+          <span class="label" data-text="ktgTitle">KTG (Daily sickness)</span>
+          <div class="ins-controls">
+            <button id="ktgToggle" type="button" class="toggle-btn" aria-pressed="true" data-text="ktgOn">Active</button>
+            <div class="mini-stepper">
+              <button id="ktgDown" type="button" aria-label="Decrease KTG rate">−</button>
+              <input id="ktgRate" type="number" inputmode="decimal" min="0" max="5" step="0.1" value="0.5" aria-label="KTG rate percent">
+              <span class="unit">%</span>
+              <button id="ktgUp" type="button" aria-label="Increase KTG rate">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="breakdownTitle">Payslip Breakdown (Lohnabrechnung)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legNet">Net</span></span>
+          <span class="leg-item"><i class="swatch swatch-social"></i><span data-text="legSocial">AHV/ALV</span></span>
+          <span class="leg-item"><i class="swatch swatch-ins"></i><span data-text="legIns">NBU/KTG</span></span>
+          <span class="leg-item"><i class="swatch swatch-bvg"></i><span data-text="legBvg">BVG</span></span>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <svg id="breakdownSvg" viewBox="0 0 600 28" role="img" aria-label="Salary split bar"></svg>
+      </div>
+
+      <div class="payslip-table" role="table">
+        <div class="ps-row ps-head" role="row">
+          <span role="columnheader" data-text="colItem">Item</span>
+          <span role="columnheader" class="num-col" data-text="colAnnual">Annual</span>
+          <span role="columnheader" class="num-col" id="colMonthlyHead">Monthly</span>
+        </div>
+        <div class="ps-row" role="row">
+          <span data-text="rowGross">Gross salary (Brutto)</span>
+          <strong id="psGrossYr" class="num-col num" dir="ltr">CHF 0</strong>
+          <strong id="psGrossMo" class="num-col num" dir="ltr">CHF 0</strong>
+        </div>
+        <div class="ps-row ps-ded" role="row">
+          <span data-text="rowAhv">AHV / IV / EO (5.30%)</span>
+          <span id="psAhvYr" class="num-col num" dir="ltr">−CHF 0</span>
+          <span id="psAhvMo" class="num-col num" dir="ltr">−CHF 0</span>
+        </div>
+        <div class="ps-row ps-ded" role="row">
+          <span id="psAlvLabel">ALV (1.10% up to 148.2k)</span>
+          <span id="psAlvYr" class="num-col num" dir="ltr">−CHF 0</span>
+          <span id="psAlvMo" class="num-col num" dir="ltr">−CHF 0</span>
+        </div>
+        <div class="ps-row ps-ded" role="row">
+          <span id="psNbuLabel">NBU</span>
+          <span id="psNbuYr" class="num-col num" dir="ltr">−CHF 0</span>
+          <span id="psNbuMo" class="num-col num" dir="ltr">−CHF 0</span>
+        </div>
+        <div class="ps-row ps-ded" role="row">
+          <span id="psKtgLabel">KTG</span>
+          <span id="psKtgYr" class="num-col num" dir="ltr">−CHF 0</span>
+          <span id="psKtgMo" class="num-col num" dir="ltr">−CHF 0</span>
+        </div>
+        <div class="ps-row ps-ded" role="row">
+          <span id="psBvgLabel">BVG / LPP</span>
+          <span id="psBvgYr" class="num-col num" dir="ltr">−CHF 0</span>
+          <span id="psBvgMo" class="num-col num" dir="ltr">−CHF 0</span>
+        </div>
+        <div class="ps-row ps-total" role="row">
+          <strong data-text="rowNet">Net salary (Netto)</strong>
+          <strong id="psNetYr" class="num-col num accent-text" dir="ltr">CHF 0</strong>
+          <strong id="psNetMo" class="num-col num accent-text" dir="ltr">CHF 0</strong>
+        </div>
+      </div>
+
+      <p id="bvgCoordNote" class="coord-note num"></p>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy payslip summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Constants</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="bvgPlanHeading">BVG / LPP Plan Mode (2nd Pillar)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-bvg-mode="obligatorium" data-text="bvgPlanOblig">Statutory Minimum (cap CHF 90'720 · 50/50 split)</button>
+        <button type="button" class="rule-btn" data-bvg-mode="ueberobligatorium" data-text="bvgPlanUber">Extended Plan / Überobligatorium (uncapped · 50/50)</button>
+        <button type="button" class="rule-btn" data-bvg-mode="under25" data-text="bvgPlanUnder25">Age 18–24 / Risk-only (0% retirement credit)</button>
+      </div>
+      <p data-text="bvgPlanHelp"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; 2025–2026 Constants</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ch-lohn-netto&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Switzerland-specific app: UI supports German (de) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "CH Brutto-Netto Salary",
+    "regionBadge": "CH Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Constants",
+    "close": "Close",
+    "heroLabel": "Estimated Monthly Net",
+    "perMonth": "/ month ({m}×)",
+    "deductionRate": "−{pct}% deductions",
+    "annualNetLabel": "Annual Net",
+    "annualGrossLabel": "Annual Gross",
+    "basisLabel": "Salary input basis",
+    "basisAnnual": "Annual",
+    "basisMonthly12": "Monthly ×12",
+    "basisMonthly13": "Monthly ×13",
+    "salaryLabelAnnual": "Gross salary (CHF / year)",
+    "salaryLabelMonthly": "Gross salary (CHF / month, {m}×)",
+    "salaryEquivAnnual": "Annual gross: CHF {gross} · {m} monthly payouts",
+    "bvgAgeLabel": "BVG / LPP Age Band (2nd Pillar)",
+    "bvgAge25": "25–34",
+    "bvgAge35": "35–44",
+    "bvgAge45": "45–54",
+    "bvgAge55": "55–65",
+    "bvgSub25": "7% (3.5% EE)",
+    "bvgSub35": "10% (5.0% EE)",
+    "bvgSub45": "15% (7.5% EE)",
+    "bvgSub55": "18% (9.0% EE)",
+    "nbuTitle": "NBU (Non-occupational accident)",
+    "nbuOn": "Active (≥ 8h/wk)",
+    "nbuOff": "Exempt (< 8h/wk)",
+    "ktgTitle": "KTG (Daily sickness)",
+    "ktgOn": "Active",
+    "ktgOff": "None (0%)",
+    "rateUnit": "%",
+    "breakdownTitle": "Payslip Breakdown (Lohnabrechnung)",
+    "legNet": "Net",
+    "legSocial": "AHV/ALV",
+    "legIns": "NBU/KTG",
+    "legBvg": "BVG",
+    "colItem": "Item",
+    "colAnnual": "Annual",
+    "colMonthly": "Monthly ({m}×)",
+    "rowGross": "Gross salary (Brutto)",
+    "rowAhv": "AHV / IV / EO (5.30%)",
+    "rowAlv": "ALV (1.10% up to 148.2k)",
+    "rowAlvCapped": "ALV (1.10% capped at 148.2k)",
+    "rowNbu": "NBU ({rate}% up to 148.2k)",
+    "rowNbuOff": "NBU (0% · < 8h/wk)",
+    "rowKtg": "KTG ({rate}%)",
+    "rowKtgOff": "KTG (0%)",
+    "rowBvg": "BVG / LPP ({ee}% EE on CHF {coord})",
+    "rowBvgBelow": "BVG / LPP (below CHF 22'680)",
+    "rowBvgUnder25": "BVG / LPP (under 25: 0% savings)",
+    "rowNet": "Net salary (Netto)",
+    "bvgPlanNote": "Coordinated salary: CHF {coord} (2025–2026 deduction CHF 26'460, entry CHF 22'680)",
+    "copySummary": "Copy payslip summary",
+    "reset": "Reset",
+    "copied": "Payslip summary copied.",
+    "copyFailed": "Copy failed. Please select text from the breakdown.",
+    "resetDone": "Reset to default CHF 96'000.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Switzerland 2025–2026 statutory rates, excl. cantonal income tax / Quellensteuer). Not official legal, tax, or financial advice.",
+    "bvgPlanHeading": "BVG / LPP Plan Mode (2nd Pillar)",
+    "bvgPlanOblig": "Statutory Minimum (cap CHF 90'720 · 50/50 split)",
+    "bvgPlanUber": "Extended Plan / Überobligatorium (uncapped · 50/50)",
+    "bvgPlanUnder25": "Age 18–24 / Risk-only (0% retirement credit)",
+    "bvgPlanHelp": "Art. 66 BVG requires employers to fund at least 50% of total retirement credits (7%/10%/15%/18%). Company-specific risk/admin fees or higher employer shares may vary.",
+    "regionHeading": "Applicable Region & 2025–2026 Constants",
+    "regionNotice": "Built strictly for Switzerland (CH) payroll deductions: AHV/IV/EO 5.30%, ALV 1.10% up to CHF 148'200 (solidarity surcharge abolished), UVG/NBU capped at CHF 148'200, and 2025–2026 BSV BVG thresholds (entry CHF 22'680, coordination deduction CHF 26'460, upper limit CHF 90'720, min coordinated CHF 3'780). Excludes income tax / Quellensteuer. For local reference only — not official legal, tax, or financial advice.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "CH Brutto-Netto Salary (2025–2026)\nAnnual Gross: CHF {gross} ({m}× CHF {mGross}/mo)\nAHV/IV/EO (5.3%): −CHF {ahv}\nALV (1.1%): −CHF {alv}\nNBU: −CHF {nbu} · KTG: −CHF {ktg}\nBVG/LPP: −CHF {bvg}\nEstimated Net: CHF {net}/yr (CHF {mNet}/mo)"
+  },
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "CH Brutto-Netto Lohnrechner",
+    "regionBadge": "Nur CH",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe & Konstanten",
+    "close": "Schließen",
+    "heroLabel": "Geschätzter Nettolohn / Monat",
+    "perMonth": "/ Monat ({m}×)",
+    "deductionRate": "−{pct}% Abzüge",
+    "annualNetLabel": "Netto / Jahr",
+    "annualGrossLabel": "Brutto / Jahr",
+    "basisLabel": "Eingabebasis",
+    "basisAnnual": "Jahreslohn",
+    "basisMonthly12": "Monat ×12",
+    "basisMonthly13": "Monat ×13",
+    "salaryLabelAnnual": "Bruttolohn (CHF / Jahr)",
+    "salaryLabelMonthly": "Bruttolohn (CHF / Monat, {m}×)",
+    "salaryEquivAnnual": "Jahresbrutto: CHF {gross} · {m} Monatslöhne",
+    "bvgAgeLabel": "BVG-Altersgutschriften (2. Säule)",
+    "bvgAge25": "25–34",
+    "bvgAge35": "35–44",
+    "bvgAge45": "45–54",
+    "bvgAge55": "55–65",
+    "bvgSub25": "7% (3.5% AN)",
+    "bvgSub35": "10% (5.0% AN)",
+    "bvgSub45": "15% (7.5% AN)",
+    "bvgSub55": "18% (9.0% AN)",
+    "nbuTitle": "NBU (Nichtberufsunfall)",
+    "nbuOn": "Aktiv (≥ 8 Std./Wo.)",
+    "nbuOff": "Befreit (< 8 Std./Wo.)",
+    "ktgTitle": "KTG (Krankentaggeld)",
+    "ktgOn": "Aktiv",
+    "ktgOff": "Keine (0%)",
+    "rateUnit": "%",
+    "breakdownTitle": "Lohnabrechnung (Übersicht)",
+    "legNet": "Netto",
+    "legSocial": "AHV/ALV",
+    "legIns": "NBU/KTG",
+    "legBvg": "BVG",
+    "colItem": "Position",
+    "colAnnual": "Jahr",
+    "colMonthly": "Monat ({m}×)",
+    "rowGross": "Bruttolohn",
+    "rowAhv": "AHV / IV / EO (5.30%)",
+    "rowAlv": "ALV (1.10% bis 148.2k)",
+    "rowAlvCapped": "ALV (1.10% max. 148.2k)",
+    "rowNbu": "NBU ({rate}% bis 148.2k)",
+    "rowNbuOff": "NBU (0% · < 8 Std./Wo.)",
+    "rowKtg": "KTG ({rate}%)",
+    "rowKtgOff": "KTG (0%)",
+    "rowBvg": "BVG ({ee}% AN auf CHF {coord})",
+    "rowBvgBelow": "BVG (unter CHF 22'680)",
+    "rowBvgUnder25": "BVG (unter 25: 0% Sparen)",
+    "rowNet": "Nettolohn",
+    "bvgPlanNote": "Koordinierter Lohn: CHF {coord} (Abzug 2025–2026: CHF 26'460, Eintritt: CHF 22'680)",
+    "copySummary": "Abrechnung kopieren",
+    "reset": "Zurücksetzen",
+    "copied": "Lohnabrechnung kopiert.",
+    "copyFailed": "Kopieren fehlgeschlagen. Bitte Werte direkt markieren.",
+    "resetDone": "Auf Standard CHF 96'000 zurückgesetzt.",
+    "undo": "Rückgängig",
+    "disclaimerShort": "Nur lokale Richtwert-Berechnung (Schweiz 2025–2026, ohne Einkommens-/Quellensteuer). Keine offizielle Rechts-, Steuer- oder Finanzberatung.",
+    "bvgPlanHeading": "BVG-Pensionskassenmodell (2. Säule)",
+    "bvgPlanOblig": "BVG-Obligatorium (Grenze CHF 90'720 · 50/50)",
+    "bvgPlanUber": "Überobligatorium (ohne Obergrenze · 50/50)",
+    "bvgPlanUnder25": "18–24 Jahre / nur Risiko (0% Altersgutschrift)",
+    "bvgPlanHelp": "Nach Art. 66 BVG trägt der Arbeitgeber mindestens 50 % der Altersgutschriften (7 % / 10 % / 15 % / 18 %). Je nach Reglement können Risiko-/Verwaltungskosten oder höhere Arbeitgeberanteile abweichen.",
+    "regionHeading": "Geltungsbereich & Werte 2025–2026",
+    "regionNotice": "Ausschließlich für Lohnabzüge in der Schweiz (CH): AHV/IV/EO 5.30 %, ALV 1.10 % bis CHF 148'200 (Solidaritätsprozent seit 2023 aufgehoben), UVG/NBU bis CHF 148'200 sowie BSV-BVG-Grenzbeträge 2025–2026 (Eintrittsschwelle CHF 22'680, Koordinationsabzug CHF 26'460, Obergrenze CHF 90'720, Minimum CHF 3'780). Ohne kantonale Steuern oder Quellensteuer. Nur zur lokalen Orientierung – keine Rechts-, Steuer- oder Finanzberatung.",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
+    "share": "Teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "summaryTemplate": "CH Brutto-Netto Lohnrechner (2025–2026)\nBrutto/Jahr: CHF {gross} ({m}× CHF {mGross}/Mt.)\nAHV/IV/EO (5.3%): −CHF {ahv}\nALV (1.1%): −CHF {alv}\nNBU: −CHF {nbu} · KTG: −CHF {ktg}\nBVG: −CHF {bvg}\nNetto geschätzt: CHF {net}/Jahr (CHF {mNet}/Mt.)"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Official Swiss statutory payroll constants (2025-2026, BSV / AHV / UVG).
+const AHV_IV_EO_RATE = 0.053; // 4.35% AHV + 0.70% IV + 0.25% EO (employee share)
+const ALV_RATE = 0.011; // 1.10% up to CHF 148,200 (ALV2 abolished Jan 1, 2023)
+const ALV_CAP = 148200;
+const UVG_CAP = 148200;
+
+const BVG_ENTRY_THRESHOLD = 22680;
+const BVG_COORD_DEDUCTION = 26460;
+const BVG_UPPER_LIMIT = 90720;
+const BVG_MIN_COORD = 3780;
+const BVG_MAX_COORD = BVG_UPPER_LIMIT - BVG_COORD_DEDUCTION; // 64,260
+
+const BVG_AGE_BANDS = Object.freeze({
+  '25-34': 0.07,
+  '35-44': 0.10,
+  '45-54': 0.15,
+  '55-65': 0.18
+});
+
+const VALID_BASES = new Set(['annual', 'monthly12', 'monthly13']);
+const VALID_PLANS = new Set(['obligatorium', 'ueberobligatorium', 'under25']);
+
+const DEFAULT_CONFIG = Object.freeze({
+  schemaVersion: 1,
+  annualGross: 96000,
+  basis: 'annual',
+  ageBand: '35-44',
+  bvgPlan: 'obligatorium',
+  nbuEnabled: true,
+  nbuRate: 0.8,
+  ktgEnabled: true,
+  ktgRate: 0.5
+});
+
+function clamp(n, min, max) {
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(raw = {}) {
+  const grossNum = Number(raw.annualGross);
+  const nbuNum = Number(raw.nbuRate);
+  const ktgNum = Number(raw.ktgRate);
+  return {
+    schemaVersion: 1,
+    annualGross: Number.isFinite(grossNum) ? Math.round(clamp(grossNum, 0, 1000000)) : DEFAULT_CONFIG.annualGross,
+    basis: VALID_BASES.has(raw.basis) ? raw.basis : DEFAULT_CONFIG.basis,
+    ageBand: Object.hasOwn(BVG_AGE_BANDS, raw.ageBand) ? raw.ageBand : DEFAULT_CONFIG.ageBand,
+    bvgPlan: VALID_PLANS.has(raw.bvgPlan) ? raw.bvgPlan : DEFAULT_CONFIG.bvgPlan,
+    nbuEnabled: typeof raw.nbuEnabled === 'boolean' ? raw.nbuEnabled : DEFAULT_CONFIG.nbuEnabled,
+    nbuRate: Number.isFinite(nbuNum) ? Math.round(clamp(nbuNum, 0, 5) * 100) / 100 : DEFAULT_CONFIG.nbuRate,
+    ktgEnabled: typeof raw.ktgEnabled === 'boolean' ? raw.ktgEnabled : DEFAULT_CONFIG.ktgEnabled,
+    ktgRate: Number.isFinite(ktgNum) ? Math.round(clamp(ktgNum, 0, 5) * 100) / 100 : DEFAULT_CONFIG.ktgRate
+  };
+}
+
+function computeCoordinatedSalary(annualGross, bvgPlan) {
+  if (bvgPlan === 'under25' || annualGross < BVG_ENTRY_THRESHOLD) return 0;
+  if (bvgPlan === 'ueberobligatorium') {
+    return Math.max(BVG_MIN_COORD, annualGross - BVG_COORD_DEDUCTION);
+  }
+  const cappedGross = Math.min(annualGross, BVG_UPPER_LIMIT);
+  return clamp(cappedGross - BVG_COORD_DEDUCTION, BVG_MIN_COORD, BVG_MAX_COORD);
+}
+
+function calculatePayroll(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const gross = config.annualGross;
+
+  const ahv = gross * AHV_IV_EO_RATE;
+  const alvBase = Math.min(gross, ALV_CAP);
+  const alv = alvBase * ALV_RATE;
+
+  const nbuBase = config.nbuEnabled ? Math.min(gross, UVG_CAP) : 0;
+  const nbu = nbuBase * (config.nbuRate / 100);
+
+  const ktg = config.ktgEnabled ? gross * (config.ktgRate / 100) : 0;
+
+  const coordinatedSalary = computeCoordinatedSalary(gross, config.bvgPlan);
+  const bvgTotalRate = config.bvgPlan === 'under25' ? 0 : BVG_AGE_BANDS[config.ageBand];
+  const bvgEmployeeRate = bvgTotalRate / 2; // Art. 66 BVG: employer pays at least 50%
+  const bvg = coordinatedSalary * bvgEmployeeRate;
+
+  const totalDeductions = ahv + alv + nbu + ktg + bvg;
+  const annualNet = Math.max(0, gross - totalDeductions);
+  const months = config.basis === 'monthly13' ? 13 : 12;
+
+  return {
+    config,
+    months,
+    annualGross: gross,
+    monthlyGross: gross / months,
+    annualNet,
+    monthlyNet: annualNet / months,
+    totalDeductions,
+    monthlyDeductions: totalDeductions / months,
+    deductionRatio: gross > 0 ? totalDeductions / gross : 0,
+    netRatio: gross > 0 ? annualNet / gross : 1,
+    ahv,
+    alv,
+    alvBase,
+    nbu,
+    nbuBase,
+    ktg,
+    bvg,
+    coordinatedSalary,
+    bvgTotalRate,
+    bvgEmployeeRate,
+    belowBvgThreshold: gross < BVG_ENTRY_THRESHOLD
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    AHV_IV_EO_RATE,
+    ALV_RATE,
+    ALV_CAP,
+    UVG_CAP,
+    BVG_ENTRY_THRESHOLD,
+    BVG_COORD_DEDUCTION,
+    BVG_UPPER_LIMIT,
+    BVG_MIN_COORD,
+    BVG_MAX_COORD,
+    BVG_AGE_BANDS,
+    DEFAULT_CONFIG,
+    normalizeConfig,
+    computeCoordinatedSalary,
+    calculatePayroll
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'ch-lohn-netto.language';
+const stateKey = 'ch-lohn-netto.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_CONFIG);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_CONFIG);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatChfInt(amount) {
+  const n = Math.round(Math.abs(amount));
+  const str = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+  return (amount < 0 ? '−' : '') + 'CHF ' + str;
+}
+
+function formatChfDec(amount) {
+  const abs = Math.abs(amount);
+  const fixed = abs.toFixed(0);
+  const str = fixed.replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+  return (amount < 0 ? '−' : '') + 'CHF ' + str;
+}
+
+function formatDeduction(amount) {
+  return '−' + formatChfDec(Math.abs(amount));
+}
+
+function formatPlainChf(amount) {
+  return String(Math.round(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'ch-lohn-netto', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+function renderBar(res) {
+  const svg = el('breakdownSvg');
+  if (!svg) return;
+  const W = 600;
+  const H = 28;
+  const gross = res.annualGross;
+  if (gross <= 0) {
+    svg.replaceChildren(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ebe8dd' }));
+    return;
+  }
+  const segments = [
+    { val: res.annualNet, fill: '#2f5746' },
+    { val: res.ahv + res.alv, fill: '#8b6d3f' },
+    { val: res.nbu + res.ktg, fill: '#5c7585' },
+    { val: res.bvg, fill: '#a63429' }
+  ];
+  const nodes = [];
+  let x = 0;
+  for (const seg of segments) {
+    const w = (seg.val / gross) * W;
+    if (w > 0.2) {
+      nodes.push(svgEl('rect', { x: x.toFixed(2), y: 0, width: w.toFixed(2), height: H, fill: seg.fill }));
+      x += w;
+    }
+  }
+  svg.replaceChildren(...nodes);
+}
+
+function inputDivisor() {
+  if (state.basis === 'monthly12') return 12;
+  if (state.basis === 'monthly13') return 13;
+  return 1;
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const res = calculatePayroll(state);
+  state = res.config;
+
+  // Hero card
+  el('monthlyNetValue').textContent = formatChfInt(res.monthlyNet);
+  el('perMonthLabel').textContent = t.perMonth.replace('{m}', String(res.months));
+  el('deductionRatePill').textContent = t.deductionRate.replace('{pct}', (res.deductionRatio * 100).toFixed(1));
+  el('annualNetValue').textContent = formatChfInt(res.annualNet);
+  el('annualGrossValue').textContent = formatChfInt(res.annualGross);
+
+  // Basis & BVG segmented states
+  for (const btn of document.querySelectorAll('[data-basis]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.basis === state.basis));
+  }
+  for (const btn of document.querySelectorAll('[data-age-band]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.ageBand === state.ageBand));
+  }
+  for (const btn of document.querySelectorAll('[data-bvg-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.bvgMode === state.bvgPlan));
+  }
+
+  // Salary input & slider
+  const div = inputDivisor();
+  el('salaryLabel').textContent = div === 1
+    ? t.salaryLabelAnnual
+    : t.salaryLabelMonthly.replace('{m}', String(div));
+  const salaryInput = el('salaryInput');
+  if (document.activeElement !== salaryInput) {
+    salaryInput.value = String(Math.round(state.annualGross / div));
+  }
+  el('salaryRange').value = String(Math.min(250000, Math.max(18000, state.annualGross)));
+  el('salaryEquiv').textContent = t.salaryEquivAnnual
+    .replace('{gross}', formatPlainChf(res.annualGross))
+    .replace('{m}', String(res.months));
+
+  // NBU & KTG controls
+  const nbuBtn = el('nbuToggle');
+  nbuBtn.setAttribute('aria-pressed', String(state.nbuEnabled));
+  nbuBtn.textContent = state.nbuEnabled ? t.nbuOn : t.nbuOff;
+  const nbuInput = el('nbuRate');
+  if (document.activeElement !== nbuInput) nbuInput.value = state.nbuRate.toFixed(1);
+  nbuInput.disabled = !state.nbuEnabled;
+
+  const ktgBtn = el('ktgToggle');
+  ktgBtn.setAttribute('aria-pressed', String(state.ktgEnabled));
+  ktgBtn.textContent = state.ktgEnabled ? t.ktgOn : t.ktgOff;
+  const ktgInput = el('ktgRate');
+  if (document.activeElement !== ktgInput) ktgInput.value = state.ktgRate.toFixed(1);
+  ktgInput.disabled = !state.ktgEnabled;
+
+  // Payslip breakdown table
+  el('colMonthlyHead').textContent = t.colMonthly.replace('{m}', String(res.months));
+  el('psGrossYr').textContent = formatChfDec(res.annualGross);
+  el('psGrossMo').textContent = formatChfDec(res.monthlyGross);
+
+  el('psAhvYr').textContent = formatDeduction(res.ahv);
+  el('psAhvMo').textContent = formatDeduction(res.ahv / res.months);
+
+  el('psAlvLabel').textContent = res.annualGross > ALV_CAP ? t.rowAlvCapped : t.rowAlv;
+  el('psAlvYr').textContent = formatDeduction(res.alv);
+  el('psAlvMo').textContent = formatDeduction(res.alv / res.months);
+
+  el('psNbuLabel').textContent = state.nbuEnabled
+    ? t.rowNbu.replace('{rate}', state.nbuRate.toFixed(1))
+    : t.rowNbuOff;
+  el('psNbuYr').textContent = formatDeduction(res.nbu);
+  el('psNbuMo').textContent = formatDeduction(res.nbu / res.months);
+
+  el('psKtgLabel').textContent = state.ktgEnabled
+    ? t.rowKtg.replace('{rate}', state.ktgRate.toFixed(1))
+    : t.rowKtgOff;
+  el('psKtgYr').textContent = formatDeduction(res.ktg);
+  el('psKtgMo').textContent = formatDeduction(res.ktg / res.months);
+
+  if (state.bvgPlan === 'under25') {
+    el('psBvgLabel').textContent = t.rowBvgUnder25;
+  } else if (res.belowBvgThreshold) {
+    el('psBvgLabel').textContent = t.rowBvgBelow;
+  } else {
+    el('psBvgLabel').textContent = t.rowBvg
+      .replace('{ee}', (res.bvgEmployeeRate * 100).toFixed(1))
+      .replace('{coord}', formatPlainChf(res.coordinatedSalary));
+  }
+  el('psBvgYr').textContent = formatDeduction(res.bvg);
+  el('psBvgMo').textContent = formatDeduction(res.bvg / res.months);
+
+  el('psNetYr').textContent = formatChfDec(res.annualNet);
+  el('psNetMo').textContent = formatChfDec(res.monthlyNet);
+
+  el('bvgCoordNote').textContent = t.bvgPlanNote.replace('{coord}', formatPlainChf(res.coordinatedSalary));
+
+  renderBar(res);
+}
+
+// Event bindings
+for (const btn of document.querySelectorAll('[data-basis]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, basis: btn.dataset.basis });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-age-band]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, ageBand: btn.dataset.ageBand });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-bvg-mode]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, bvgPlan: btn.dataset.bvgMode });
+    saveState();
+    render();
+  };
+}
+
+function setAnnualGross(val) {
+  state = normalizeConfig({ ...state, annualGross: val });
+  saveState();
+  render();
+}
+
+el('salaryDown').onclick = () => {
+  const step = state.basis === 'annual' ? 1000 : 100 * inputDivisor();
+  setAnnualGross(state.annualGross - step);
+};
+el('salaryUp').onclick = () => {
+  const step = state.basis === 'annual' ? 1000 : 100 * inputDivisor();
+  setAnnualGross(state.annualGross + step);
+};
+el('salaryInput').oninput = () => {
+  const v = Number(el('salaryInput').value);
+  if (Number.isFinite(v) && v >= 0) setAnnualGross(v * inputDivisor());
+};
+el('salaryInput').onblur = () => {
+  el('salaryInput').value = String(Math.round(state.annualGross / inputDivisor()));
+};
+el('salaryRange').oninput = () => {
+  setAnnualGross(Number(el('salaryRange').value));
+};
+
+el('nbuToggle').onclick = () => {
+  state = normalizeConfig({ ...state, nbuEnabled: !state.nbuEnabled });
+  saveState();
+  render();
+};
+el('nbuDown').onclick = () => {
+  state = normalizeConfig({ ...state, nbuEnabled: true, nbuRate: state.nbuRate - 0.1 });
+  saveState();
+  render();
+};
+el('nbuUp').onclick = () => {
+  state = normalizeConfig({ ...state, nbuEnabled: true, nbuRate: state.nbuRate + 0.1 });
+  saveState();
+  render();
+};
+el('nbuRate').oninput = () => {
+  const v = Number(el('nbuRate').value);
+  if (Number.isFinite(v) && v >= 0) {
+    state = normalizeConfig({ ...state, nbuRate: v });
+    saveState();
+    render();
+  }
+};
+el('nbuRate').onblur = () => { el('nbuRate').value = state.nbuRate.toFixed(1); };
+
+el('ktgToggle').onclick = () => {
+  state = normalizeConfig({ ...state, ktgEnabled: !state.ktgEnabled });
+  saveState();
+  render();
+};
+el('ktgDown').onclick = () => {
+  state = normalizeConfig({ ...state, ktgEnabled: true, ktgRate: state.ktgRate - 0.1 });
+  saveState();
+  render();
+};
+el('ktgUp').onclick = () => {
+  state = normalizeConfig({ ...state, ktgEnabled: true, ktgRate: state.ktgRate + 0.1 });
+  saveState();
+  render();
+};
+el('ktgRate').oninput = () => {
+  const v = Number(el('ktgRate').value);
+  if (Number.isFinite(v) && v >= 0) {
+    state = normalizeConfig({ ...state, ktgRate: v });
+    saveState();
+    render();
+  }
+};
+el('ktgRate').onblur = () => { el('ktgRate').value = state.ktgRate.toFixed(1); };
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = calculatePayroll(state);
+  const text = t.summaryTemplate
+    .replace('{gross}', formatPlainChf(res.annualGross))
+    .replace('{m}', String(res.months))
+    .replace('{mGross}', formatPlainChf(res.monthlyGross))
+    .replace('{ahv}', formatPlainChf(res.ahv))
+    .replace('{alv}', formatPlainChf(res.alv))
+    .replace('{nbu}', formatPlainChf(res.nbu))
+    .replace('{ktg}', formatPlainChf(res.ktg))
+    .replace('{bvg}', formatPlainChf(res.bvg))
+    .replace('{net}', formatPlainChf(res.annualNet))
+    .replace('{mNet}', formatPlainChf(res.monthlyNet));
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.copied : t.copyFailed);
+  } catch {
+    showToast(t.copyFailed);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_CONFIG);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
