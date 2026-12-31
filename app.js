@@ -1,8 +1,20 @@
 'use strict';
 
 const el = id => document.getElementById(id);
-const storageKey = 'ch-lohn-netto.language';
-const stateKey = 'ch-lohn-netto.state.v1';
+const storageKey = STORAGE_KEYS.language;
+const stateStorage = CalculatorKit.createRevisionSafeStorage({
+  appId: 'ch-lohn-netto',
+  legacyKey: STORAGE_KEYS.legacyStateV1,
+  v2Key: STORAGE_KEYS.stateV2,
+  targetSchemaVersion: 2,
+  defaultState: { ...DEFAULT_CONFIG, schemaVersion: 2 },
+  validateV2: isValidStateV2,
+  transformV1ToV2: v1 => ({ ...normalizeConfig(v1), schemaVersion: 2 }),
+  projectV2ToV1: v2 => ({
+    lossless: true,
+    v1State: { ...normalizeConfig(v2), schemaVersion: 1 }
+  })
+});
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
@@ -41,11 +53,8 @@ function showToast(message, options = {}) {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(stateKey);
-    if (!raw) return normalizeConfig(DEFAULT_CONFIG);
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_CONFIG);
-    return normalizeConfig(parsed);
+    const loaded = stateStorage.load();
+    return normalizeConfig(loaded?.state || DEFAULT_CONFIG);
   } catch {
     return normalizeConfig(DEFAULT_CONFIG);
   }
@@ -53,7 +62,11 @@ function loadState() {
 
 function saveState() {
   try {
-    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+    const res = stateStorage.save({ ...normalizeConfig(state), schemaVersion: 2 });
+    if (res && res.conflict && res.externalState) {
+      state = normalizeConfig(res.externalState);
+      render();
+    }
   } catch {
     // Ignore storage quota or private mode restrictions cleanly.
   }
@@ -219,6 +232,18 @@ function render() {
   const res = calculatePayroll(state);
   state = res.config;
 
+  // R130 / R196: Keep calculator open while surfacing a subtle banner past LAW_META.reviewDue.
+  const reviewBanner = el('lawReviewBanner');
+  if (reviewBanner) {
+    const dueCheck = CalculatorKit.checkLawReviewDue(LAW_META, new Date());
+    if (dueCheck.due) {
+      reviewBanner.textContent = t.lawReviewDueBanner.replace('{due}', LAW_META.reviewDue);
+      reviewBanner.hidden = false;
+    } else {
+      reviewBanner.hidden = true;
+    }
+  }
+
   // Hero card
   el('monthlyNetValue').textContent = formatChfInt(res.monthlyNet);
   el('perMonthLabel').textContent = t.perMonth.replace('{m}', String(res.months));
@@ -246,7 +271,7 @@ function render() {
   if (document.activeElement !== salaryInput) {
     salaryInput.value = String(Math.round(state.annualGross / div));
   }
-  el('salaryRange').value = String(Math.min(250000, Math.max(18000, state.annualGross)));
+  syncAmountRange(el('salaryRange'), state.annualGross, 18000, 250000, 1000);
   el('salaryEquiv').textContent = t.salaryEquivAnnual
     .replace('{gross}', formatPlainChf(res.annualGross))
     .replace('{m}', String(res.months));
@@ -488,3 +513,17 @@ window.addEventListener('unhandledrejection', () => {
 });
 
 translate();
+
+// Anchor the original step at the accepted amount. Keep the window while
+// dragging so the opposite arrow can return to the starting amount.
+function syncAmountRange(range, value, low, high, step) {
+  const ticks = n => Math.floor(n / step + 1e-8);
+  const offset = (value - Number(range.min)) / step;
+  if (Number(range.step) !== step || value < Number(range.min) ||
+      value > Number(range.max) || Math.abs(offset - Math.round(offset)) > 1e-8) {
+    range.step = String(step);
+    range.min = String(+(value - Math.max(0, ticks(value - low)) * step).toFixed(8));
+    range.max = String(+(value + Math.max(0, ticks(high - value)) * step).toFixed(8));
+  }
+  range.value = String(value);
+}

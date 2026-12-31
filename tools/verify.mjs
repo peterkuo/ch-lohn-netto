@@ -105,6 +105,70 @@ test('Swiss payroll engine accuracy: AHV/IV/EO, ALV cap, NBU, KTG, and BVG 2025-
   const young = calc.calculatePayroll({ annualGross: 60000, bvgPlan: 'under25' });
   assert.equal(young.coordinatedSalary, 0);
   assert.equal(young.bvg, 0);
+
+  // 7. Art. 2 Abs. 1 BVG exact boundary: must strictly exceed CHF 22,680 (22,680 => 0, 22,681 => 3,780 / 189)
+  const b22679 = calc.calculatePayroll({ annualGross: 22679, ageBand: '35-44', bvgPlan: 'obligatorium' });
+  const b22680 = calc.calculatePayroll({ annualGross: 22680, ageBand: '35-44', bvgPlan: 'obligatorium' });
+  const b22681 = calc.calculatePayroll({ annualGross: 22681, ageBand: '35-44', bvgPlan: 'obligatorium' });
+  assert.equal(b22679.coordinatedSalary, 0);
+  assert.equal(b22679.bvg, 0);
+  assert.equal(b22679.belowBvgThreshold, true);
+  assert.equal(b22680.coordinatedSalary, 0);
+  assert.equal(b22680.bvg, 0);
+  assert.equal(b22680.belowBvgThreshold, true);
+  assert.equal(b22680.annualNet, 20933.64);
+  assert.equal(b22681.coordinatedSalary, 3780);
+  assert.equal(b22681.bvg, 189);
+  assert.equal(b22681.belowBvgThreshold, false);
+});
+
+test('LAW_META export, reviewDue check, and v1->v2 lossless state migration', () => {
+  assert.equal(calc.LAW_META.region, 'CH');
+  assert.equal(calc.LAW_META.taxYear, '2026');
+  assert.equal(calc.LAW_META.effectiveFrom, '2026-01-01');
+  assert.equal(calc.LAW_META.effectiveTo, '2026-12-31');
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-15');
+  assert.match(calc.LAW_META.officialUrl, /^https:\/\//);
+
+  const beforeDue = calc.calculatePayroll({ annualGross: 100000 }, { now: new Date('2027-01-10T12:00:00Z') });
+  const afterDue = calc.calculatePayroll({ annualGross: 100000 }, { now: new Date('2027-01-20T12:00:00Z') });
+  assert.equal(beforeDue.reviewNotice.due, false);
+  assert.equal(afterDue.reviewNotice.due, true);
+
+  const ck = createRequire(import.meta.url)('../calc-kit.js');
+  const map = new Map([[calc.STORAGE_KEYS.legacyStateV1, JSON.stringify({
+    schemaVersion: 1,
+    annualGross: 125000,
+    basis: 'monthly13',
+    ageBand: '45-54',
+    bvgPlan: 'ueberobligatorium',
+    nbuEnabled: false,
+    nbuRate: 1.1,
+    ktgEnabled: true,
+    ktgRate: 0.4
+  })]]);
+  const adapter = {
+    get: k => (map.has(k) ? map.get(k) : null),
+    set: (k, v) => { map.set(k, String(v)); return true; },
+    remove: k => { map.delete(k); return true; }
+  };
+  const storage = ck.createRevisionSafeStorage({
+    appId: 'ch-lohn-netto',
+    legacyKey: calc.STORAGE_KEYS.legacyStateV1,
+    v2Key: calc.STORAGE_KEYS.stateV2,
+    targetSchemaVersion: 2,
+    defaultState: { ...calc.DEFAULT_CONFIG, schemaVersion: 2 },
+    validateV2: calc.isValidStateV2,
+    transformV1ToV2: v1 => ({ ...calc.normalizeConfig(v1), schemaVersion: 2 }),
+    projectV2ToV1: v2 => ({ lossless: true, v1State: { ...calc.normalizeConfig(v2), schemaVersion: 1 } }),
+    adapter
+  });
+  const loaded = storage.load();
+  assert.equal(loaded.status, 'migrated-v1-to-v2');
+  assert.equal(loaded.state.annualGross, 125000);
+  assert.equal(loaded.state.basis, 'monthly13');
+  assert.equal(loaded.state.bvgPlan, 'ueberobligatorium');
+  assert.equal(loaded.state.nbuEnabled, false);
 });
 
 test('one portable file with same version, dual links in dialog, and full license', () => {

@@ -1,0 +1,604 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "ch-lohn-netto",
+  "cases": [
+    {
+      "id": "CH-LOHN-LAW-SPEC-100K",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ch-payroll-2026",
+      "sourceRefs": [
+        "BSV-2026-Beitraege",
+        "docs/LAW-SPEC.md#Case-1"
+      ],
+      "input": {
+        "annualGross": "100000.00",
+        "basis": "annual",
+        "ageBand": "35-44",
+        "bvgPlan": "obligatorium",
+        "nbuEnabled": true,
+        "nbuRate": "0.80",
+        "ktgEnabled": true,
+        "ktgRate": "0.50"
+      },
+      "expected": {
+        "ahvIvEoChf": "530000",
+        "alvChf": "110000",
+        "totalFirstPillarAndAlvChf": "640000",
+        "combinedRateBps": "640",
+        "nbuChf": "80000",
+        "ktgChf": "50000",
+        "coordinatedSalaryChf": "6426000",
+        "bvgChf": "321300",
+        "totalDeductionsChf": "1091300",
+        "annualNetChf": "8908700"
+      },
+      "derivation": [
+        "AHV/IV/EO = 100,000.00 * 5.30% = 5,300.00 CHF",
+        "ALV = min(100,000.00, 148,200.00) * 1.10% = 1,100.00 CHF; combined = 6,400.00 CHF (6.40%)",
+        "NBU = 100,000.00 * 0.80% = 800.00 CHF; KTG = 100,000.00 * 0.50% = 500.00 CHF",
+        "BVG coordinated = min(100,000.00, 90,720.00) - 26,460.00 = 64,260.00 CHF; 35-44 EE 5.0% = 3,213.00 CHF",
+        "Total deductions = 10,913.00 CHF; Annual net = 89,087.00 CHF"
+      ]
+    },
+    {
+      "id": "CH-LOHN-ALV-EXACT-CAP-148200",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "ch-payroll-2026",
+      "sourceRefs": [
+        "BSV-2026-Beitraege",
+        "docs/LAW-SPEC.md#Case-2"
+      ],
+      "input": {
+        "annualGross": "148200.00",
+        "basis": "annual",
+        "ageBand": "35-44",
+        "bvgPlan": "obligatorium",
+        "nbuEnabled": true,
+        "nbuRate": "0.80",
+        "ktgEnabled": true,
+        "ktgRate": "0.50"
+      },
+      "expected": {
+        "ahvIvEoChf": "785460",
+        "alvChf": "163020",
+        "totalFirstPillarAndAlvChf": "948480",
+        "nbuChf": "118560",
+        "ktgChf": "74100",
+        "coordinatedSalaryChf": "6426000",
+        "bvgChf": "321300",
+        "totalDeductionsChf": "1462440",
+        "annualNetChf": "13357560"
+      },
+      "derivation": [
+        "AHV/IV/EO = 148,200.00 * 5.30% = 7,854.60 CHF",
+        "ALV = 148,200.00 * 1.10% = 1,630.20 CHF (exact cap); combined = 9,484.80 CHF",
+        "NBU = 148,200.00 * 0.80% = 1,185.60 CHF; KTG = 148,200.00 * 0.50% = 741.00 CHF",
+        "BVG = 64,260.00 * 5.00% = 3,213.00 CHF",
+        "Total deductions = 14,624.40 CHF; Annual net = 133,575.60 CHF"
+      ]
+    },
+    {
+      "id": "CH-LOHN-HIGH-200K-55-65",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ch-payroll-2026",
+      "sourceRefs": [
+        "BSV-2026-Beitraege",
+        "docs/LAW-SPEC.md#Case-3",
+        "BVG-Art-16-Art-66"
+      ],
+      "input": {
+        "annualGross": "200000.00",
+        "basis": "annual",
+        "ageBand": "55-65",
+        "bvgPlan": "obligatorium",
+        "nbuEnabled": true,
+        "nbuRate": "1.00",
+        "ktgEnabled": true,
+        "ktgRate": "0.50"
+      },
+      "expected": {
+        "ahvIvEoChf": "1060000",
+        "alvBaseChf": "14820000",
+        "alvChf": "163020",
+        "totalFirstPillarAndAlvChf": "1223020",
+        "nbuBaseChf": "14820000",
+        "nbuChf": "148200",
+        "ktgChf": "100000",
+        "coordinatedSalaryChf": "6426000",
+        "bvgEmployeeBps": "900",
+        "bvgChf": "578340",
+        "totalDeductionsChf": "2049560",
+        "annualNetChf": "17950440"
+      },
+      "derivation": [
+        "AHV/IV/EO uncapped = 200,000.00 * 5.30% = 10,600.00 CHF",
+        "ALV capped at 148,200.00 = 1,630.20 CHF (no ALV2 surcharge since 2023)",
+        "NBU capped at 148,200.00 * 1.00% = 1,482.00 CHF; KTG uncapped = 1,000.00 CHF",
+        "BVG 55-65 EE = 9.00% on max coordinated 64,260.00 = 5,783.40 CHF",
+        "Total deductions = 20,495.60 CHF; Annual net = 179,504.40 CHF"
+      ]
+    },
+    {
+      "id": "CH-LOHN-MONTHLY-96K-12X",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "ch-payroll-2026",
+      "sourceRefs": [
+        "BSV-2026-Beitraege",
+        "docs/LAW-SPEC.md#Case-4"
+      ],
+      "input": {
+        "annualGross": "96000.00",
+        "basis": "monthly12",
+        "ageBand": "35-44",
+        "bvgPlan": "obligatorium",
+        "nbuEnabled": true,
+        "nbuRate": "0.80",
+        "ktgEnabled": true,
+        "ktgRate": "0.50"
+      },
+      "expected": {
+        "months": "12",
+        "monthlyGrossChf": "800000",
+        "ahvIvEoChf": "508800",
+        "alvChf": "105600",
+        "totalFirstPillarAndAlvChf": "614400",
+        "monthlySocialDeductionsChf": "51200",
+        "combinedRateBps": "640"
+      },
+      "derivation": [
+        "96,000.00 / 12 = 8,000.00 CHF monthly gross",
+        "Annual AHV/IV/EO = 5,088.00 CHF (424.00/mo); ALV = 1,056.00 CHF (88.00/mo)",
+        "Monthly first-pillar + ALV = 512.00 CHF; combined rate = 6.40% (640 bps)"
+      ]
+    },
+    {
+      "id": "CH-LOHN-BVG-ENTRY-22679",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ch-payroll-2026",
+      "sourceRefs": [
+        "BVG-Art-2-Abs-1",
+        "tax-CH-law/CH.BVG.entry"
+      ],
+      "input": {
+        "annualGross": "22679.00",
+        "basis": "annual",
+        "ageBand": "35-44",
+        "bvgPlan": "obligatorium",
+        "nbuEnabled": true,
+        "nbuRate": "0.80",
+        "ktgEnabled": true,
+        "ktgRate": "0.50"
+      },
+      "expected": {
+        "ahvIvEoChf": "120199",
+        "alvChf": "24947",
+        "nbuChf": "18143",
+        "ktgChf": "11340",
+        "coordinatedSalaryChf": "0",
+        "bvgChf": "0",
+        "belowBvgThreshold": true,
+        "totalDeductionsChf": "174629",
+        "annualNetChf": "2093271"
+      },
+      "derivation": [
+        "22,679.00 <= 22,680.00 -> below BVG entry threshold; coordinated = 0, BVG = 0",
+        "AHV = round2(22679 * 0.053) = 1,201.99; ALV = round2(22679 * 0.011) = 249.47",
+        "NBU = round2(22679 * 0.008) = 181.43; KTG = round2(22679 * 0.005 = 113.395) = 113.40",
+        "Total deductions = 1,746.29 CHF; Annual net = 20,932.71 CHF"
+      ]
+    },
+    {
+      "id": "CH-LOHN-BVG-ENTRY-EXACT-22680-BUGFIX",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "ch-payroll-2026",
+      "sourceRefs": [
+        "BVG-Art-2-Abs-1-Fedlex",
+        "tax-CH-law/CH.BVG.entry"
+      ],
+      "input": {
+        "annualGross": "22680.00",
+        "basis": "annual",
+        "ageBand": "35-44",
+        "bvgPlan": "obligatorium",
+        "nbuEnabled": true,
+        "nbuRate": "0.80",
+        "ktgEnabled": true,
+        "ktgRate": "0.50"
+      },
+      "expected": {
+        "ahvIvEoChf": "120204",
+        "alvChf": "24948",
+        "nbuChf": "18144",
+        "ktgChf": "11340",
+        "coordinatedSalaryChf": "0",
+        "bvgChf": "0",
+        "belowBvgThreshold": true,
+        "totalDeductionsChf": "174636",
+        "annualNetChf": "2093364"
+      },
+      "derivation": [
+        "Art. 2 Abs. 1 BVG requires annual salary strictly MORE THAN CHF 22,680 ('mehr als 22 680 Franken')",
+        "At exact CHF 22,680.00: coordinated = 0, BVG = 0 (fixes legacy < 22680 bug that wrongly deducted 3,780 * 5% = CHF 189.00)",
+        "AHV = 1,202.04; ALV = 249.48; NBU = 181.44; KTG = 113.40; Total = 1,746.36",
+        "Annual net = 22,680.00 - 1,746.36 = 20,933.64 CHF (matches tax-CH-law evidence exactly)"
+      ]
+    },
+    {
+      "id": "CH-LOHN-BVG-ENTRY-22681",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ch-payroll-2026",
+      "sourceRefs": [
+        "BVG-Art-2-Abs-1",
+        "BVG-Art-8-Abs-2",
+        "tax-CH-law/CH.BVG.entry"
+      ],
+      "input": {
+        "annualGross": "22681.00",
+        "basis": "annual",
+        "ageBand": "35-44",
+        "bvgPlan": "obligatorium",
+        "nbuEnabled": true,
+        "nbuRate": "0.80",
+        "ktgEnabled": true,
+        "ktgRate": "0.50"
+      },
+      "expected": {
+        "ahvIvEoChf": "120209",
+        "alvChf": "24949",
+        "nbuChf": "18145",
+        "ktgChf": "11341",
+        "coordinatedSalaryChf": "378000",
+        "bvgChf": "18900",
+        "belowBvgThreshold": false,
+        "totalDeductionsChf": "193544",
+        "annualNetChf": "2074556"
+      },
+      "derivation": [
+        "22,681.00 > 22,680.00 -> enters mandatory BVG; min coordinated salary = 3,780.00 CHF",
+        "BVG 35-44 EE 5.0% = 189.00 CHF",
+        "AHV = round2(1202.093) = 1,202.09; ALV = round2(249.491) = 249.49; NBU = round2(181.448) = 181.45; KTG = round2(113.405) = 113.41",
+        "Total deductions = 1,935.44 CHF; Annual net = 20,745.56 CHF"
+      ]
+    },
+    {
+      "id": "CH-LOHN-BVG-MIN-COORD-25K-25-34",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "ch-payroll-2026",
+      "sourceRefs": [
+        "BVG-Art-8-Abs-2",
+        "ch-lohn-netto/tools/verify.mjs"
+      ],
+      "input": {
+        "annualGross": "25000.00",
+        "basis": "annual",
+        "ageBand": "25-34",
+        "bvgPlan": "obligatorium",
+        "nbuEnabled": true,
+        "nbuRate": "0.80",
+        "ktgEnabled": true,
+        "ktgRate": "0.50"
+      },
+      "expected": {
+        "coordinatedSalaryChf": "378000",
+        "bvgEmployeeBps": "350",
+        "bvgChf": "13230"
+      },
+      "derivation": [
+        "25,000 > 22,680 and 25,000 - 26,460 < 3,780 -> min coordinated = 3,780.00 CHF",
+        "Age 25-34 EE = 3.50% -> BVG = 3,780.00 * 0.035 = 132.30 CHF"
+      ]
+    },
+    {
+      "id": "CH-LOHN-MID-80K-NO-NBU-KTG",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "ch-payroll-2026",
+      "sourceRefs": [
+        "BVG-Art-8",
+        "ch-lohn-netto/tools/verify.mjs"
+      ],
+      "input": {
+        "annualGross": "80000.00",
+        "basis": "annual",
+        "ageBand": "35-44",
+        "bvgPlan": "obligatorium",
+        "nbuEnabled": false,
+        "nbuRate": "0.80",
+        "ktgEnabled": false,
+        "ktgRate": "0.50"
+      },
+      "expected": {
+        "ahvIvEoChf": "424000",
+        "alvChf": "88000",
+        "nbuChf": "0",
+        "ktgChf": "0",
+        "coordinatedSalaryChf": "5354000",
+        "bvgChf": "267700",
+        "totalDeductionsChf": "779700",
+        "annualNetChf": "7220300"
+      },
+      "derivation": [
+        "AHV = 4,240.00; ALV = 880.00; NBU disabled = 0; KTG disabled = 0",
+        "Coordinated = 80,000 - 26,460 = 53,540.00 CHF; BVG 5.0% = 2,677.00 CHF",
+        "Total deductions = 7,797.00 CHF; Annual net = 72,203.00 CHF"
+      ]
+    },
+    {
+      "id": "CH-LOHN-UBER-130K-13X-45-54",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "ch-payroll-2026",
+      "sourceRefs": [
+        "BVG-Art-16",
+        "ch-lohn-netto/tools/verify.mjs"
+      ],
+      "input": {
+        "annualGross": "130000.00",
+        "basis": "monthly13",
+        "ageBand": "45-54",
+        "bvgPlan": "ueberobligatorium",
+        "nbuEnabled": true,
+        "nbuRate": "0.80",
+        "ktgEnabled": true,
+        "ktgRate": "0.50"
+      },
+      "expected": {
+        "months": "13",
+        "monthlyGrossChf": "1000000",
+        "ahvIvEoChf": "689000",
+        "alvChf": "143000",
+        "nbuChf": "104000",
+        "ktgChf": "65000",
+        "coordinatedSalaryChf": "10354000",
+        "bvgEmployeeBps": "750",
+        "bvgChf": "776550",
+        "totalDeductionsChf": "1777550",
+        "annualNetChf": "11222450"
+      },
+      "derivation": [
+        "130,000 / 13 = 10,000.00 CHF monthly gross",
+        "Überobligatorium uncapped coordinated = 130,000 - 26,460 = 103,540.00 CHF",
+        "Age 45-54 EE 7.5% = 7,765.50 CHF",
+        "Total deductions = 6,890 + 1,430 + 1,040 + 650 + 7,765.50 = 17,775.50 CHF; Net = 112,224.50 CHF"
+      ]
+    },
+    {
+      "id": "CH-LOHN-UNDER25-60K",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "ch-payroll-2026",
+      "sourceRefs": [
+        "BVG-Art-16",
+        "ch-lohn-netto/tools/verify.mjs"
+      ],
+      "input": {
+        "annualGross": "60000.00",
+        "basis": "annual",
+        "ageBand": "25-34",
+        "bvgPlan": "under25",
+        "nbuEnabled": true,
+        "nbuRate": "0.80",
+        "ktgEnabled": true,
+        "ktgRate": "0.50"
+      },
+      "expected": {
+        "coordinatedSalaryChf": "0",
+        "bvgEmployeeBps": "0",
+        "bvgChf": "0"
+      },
+      "derivation": [
+        "Under 25 risk-only mode sets BVG retirement savings credit and coordinated salary to 0"
+      ]
+    },
+    {
+      "id": "CH-LOHN-ZERO-SALARY",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "ch-payroll-2026",
+      "sourceRefs": [
+        "BSV-2026-Beitraege"
+      ],
+      "input": {
+        "annualGross": "0.00",
+        "basis": "annual",
+        "ageBand": "35-44",
+        "bvgPlan": "obligatorium",
+        "nbuEnabled": true,
+        "nbuRate": "0.80",
+        "ktgEnabled": true,
+        "ktgRate": "0.50"
+      },
+      "expected": {
+        "totalDeductionsChf": "0",
+        "annualNetChf": "0",
+        "deductionRatioBps": "0",
+        "netRatioBps": "10000",
+        "belowBvgThreshold": true
+      },
+      "derivation": [
+        "Zero salary yields zero deductions, 0 bps deduction ratio, 10,000 bps (100%) net ratio, and no division by zero"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "CH-LOHN-AMOUNT-001: Swiss CHF non-negative money up to 1,000,000.00 with apostrophe/space grouping and 2 decimal places",
+      "digits": 2,
+      "decimal": ".",
+      "group": "'",
+      "allowGrouping": true,
+      "allowSpaceGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "100000000",
+      "grouped": [
+        "96'000.00",
+        9600000
+      ],
+      "extra": [
+        [
+          "96 000.00",
+          9600000
+        ],
+        [
+          "96000,50",
+          null
+        ],
+        [
+          "96000.123",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1000000.00",
+          100000000
+        ],
+        [
+          "1000000.01",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "annualGrossField": {
+        "basis": "CH-LOHN-FIELD-GROSS-001: Invalid CHF salary retracts annualNetChf and recovers cleanly",
+        "field": "annualGross",
+        "outputId": "annualNetChf",
+        "valid": [
+          "100000.00",
+          8908700
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100000,50",
+            null
+          ],
+          [
+            "100000.123",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "100'000.00",
+            8908700
+          ]
+        ]
+      },
+      "nbuRateField": {
+        "basis": "CH-LOHN-FIELD-NBU-001: Out-of-range or malformed NBU rate retracts nbuChf and recovers cleanly",
+        "field": "nbuRate",
+        "outputId": "nbuChf",
+        "valid": [
+          "0.80",
+          76800
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.1",
+            null
+          ],
+          [
+            "5.01",
+            null
+          ],
+          [
+            "0.123",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "1.20",
+            115200
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "bvgEntryThreshold22680": {
+        "basis": "CH-LOHN-BVG-ENTRY-22680: Art. 2 Abs. 1 BVG requires salary strictly > CHF 22,680 (22,680 => 0, 22,681 => CHF 189.00 at 35-44)",
+        "field": "annualGross",
+        "outputId": "bvgChf",
+        "before": [
+          "22679.00",
+          0
+        ],
+        "at": [
+          "22680.00",
+          0
+        ],
+        "after": [
+          "22681.00",
+          18900
+        ]
+      },
+      "alvCap148200": {
+        "basis": "CH-LOHN-ALV-CAP-148200: AVIG 1.10% strictly caps at CHF 148,200 (max CHF 1,630.20/yr)",
+        "field": "annualGross",
+        "outputId": "alvChf",
+        "before": [
+          "148199.00",
+          163019
+        ],
+        "at": [
+          "148200.00",
+          163020
+        ],
+        "after": [
+          "148201.00",
+          163020
+        ]
+      },
+      "bvgUpperLimit90720": {
+        "basis": "CH-LOHN-BVG-UPPER-90720: BVG Obligatorium caps coordinated salary at CHF 64,260 (gross CHF 90,720)",
+        "field": "annualGross",
+        "outputId": "coordinatedSalaryChf",
+        "before": [
+          "90719.00",
+          6425900
+        ],
+        "at": [
+          "90720.00",
+          6426000
+        ],
+        "after": [
+          "90721.00",
+          6426000
+        ]
+      }
+    }
+  }
+}

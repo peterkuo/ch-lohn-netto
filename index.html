@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-region="CH" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -39,33 +41,35 @@
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Estimated Monthly Net</span>
-        <span id="deductionRatePill" class="rate-pill" dir="ltr">−12.0%</span>
-      </div>
-      <div class="hero-metric">
-        <output id="monthlyNetValue" dir="ltr">CHF 0</output>
-        <span id="perMonthLabel" class="sub-metric"></span>
-      </div>
-      <div class="hero-stats">
-        <div class="stat-item">
-          <span class="muted" data-text="annualNetLabel">Annual Net</span>
-          <strong id="annualNetValue" class="num" dir="ltr">CHF 0</strong>
-        </div>
-        <div class="stat-item">
-          <span class="muted" data-text="annualGrossLabel">Annual Gross</span>
-          <strong id="annualGrossValue" class="num" dir="ltr">CHF 0</strong>
-        </div>
-      </div>
-    </section>
+    <div id="lawReviewBanner" class="law-banner" role="status" hidden></div>
 
-    <section class="card controls-card">
+    <div class="workspace-grid">
+      <section class="card hero-card" aria-live="polite">
+        <div class="hero-head">
+          <span class="label" data-text="heroLabel">Estimated Monthly Net</span>
+          <span id="deductionRatePill" class="rate-pill" dir="ltr">−12.0%</span>
+        </div>
+        <div class="hero-metric">
+          <output id="monthlyNetValue" dir="ltr">CHF 0</output>
+          <span id="perMonthLabel" class="sub-metric"></span>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="muted" data-text="annualNetLabel">Annual Net</span>
+            <strong id="annualNetValue" class="num" dir="ltr">CHF 0</strong>
+          </div>
+          <div class="stat-item">
+            <span class="muted" data-text="annualGrossLabel">Annual Gross</span>
+            <strong id="annualGrossValue" class="num" dir="ltr">CHF 0</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="card controls-card">
       <div class="field">
         <span class="label" data-text="basisLabel">Salary input basis</span>
         <div class="basis-row" role="group">
@@ -206,7 +210,8 @@
       </div>
 
       <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
-    </section>
+      </section>
+    </div>
   </main>
 
   <dialog aria-labelledby="guide">
@@ -214,6 +219,7 @@
       <h2 id="guide" data-text="help">Help &amp; Constants</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
 
     <button id="share" type="button" data-text="share">Share</button>
 

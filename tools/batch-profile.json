@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "CH-LOHN-AMOUNT-001: Swiss CHF non-negative money up to 1,000,000.00 with apostrophe/space grouping and 2 decimal places",
+      "regional": true
+    },
+    "annualGrossField": {
+      "kind": "field",
+      "basis": "CH-LOHN-FIELD-GROSS-001: Invalid CHF salary retracts annualNetChf and recovers cleanly",
+      "regional": true
+    },
+    "nbuRateField": {
+      "kind": "field",
+      "basis": "CH-LOHN-FIELD-NBU-001: Out-of-range or malformed NBU rate retracts nbuChf and recovers cleanly",
+      "regional": true
+    },
+    "bvgEntryThreshold22680": {
+      "kind": "boundary",
+      "basis": "CH-LOHN-BVG-ENTRY-22680: Art. 2 Abs. 1 BVG requires salary strictly > CHF 22,680 (22,680 => 0, 22,681 => CHF 189.00 at 35-44)",
+      "regional": true
+    },
+    "alvCap148200": {
+      "kind": "boundary",
+      "basis": "CH-LOHN-ALV-CAP-148200: AVIG 1.10% strictly caps at CHF 148,200 (max CHF 1,630.20/yr)",
+      "regional": true
+    },
+    "bvgUpperLimit90720": {
+      "kind": "boundary",
+      "basis": "CH-LOHN-BVG-UPPER-90720: BVG Obligatorium caps coordinated salary at CHF 64,260 (gross CHF 90,720)",
+      "regional": true
+    }
+  }
+}

@@ -59,3 +59,34 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs ch-lohn-netto
 - **公關佇列**：已透過 `publish-app.mjs ch-lohn-netto --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## v003 本機候選
+
+phase6 CH-LOHN-NETTO-P1-001 salaryInput 與 salaryRange 以合法欄位值對齊，維持原步距 1000，原例 0 往右一步及反向、上下界與恢復。 未改公式。未提交、發布或獨立驗收。
+
+## 本機交接
+
+phase9 T4 v003 本機靜態增量。0 錯誤、10 警告 → 0 錯誤、2 警告。LAW_META、複核期限缺完整適用起訖、原始複核日及官方依據，兩項保留待查。 Chrome 桌機與手機尺寸、網頁與離線證據見 _codex-review/lifecycle-20261229/phase9/T4/ch-lohn-netto.json。未提交、發布或獨立驗收。
+
+## v003 `calculator-kit` 同位取代與法規缺陷修正（2027-01-01）
+
+- **執行批次**：`batch-5-ch-lohn-netto`（A 軌同位取代，鎖定 2026 制度年度、`reviewDue: 2027-01-15`；2027 BVG 新門檻 CHF 23,040 依 Step 5「架構換代與法規跨年分離」獨立列為後續跨年升級項）。
+- **核心架構升級**：
+  - 依 `docs/LAW-SPEC.md` 與聯邦法原文獨立建立 `tools/calculator-kit/descriptor.json` 與 `tools/oracles/index.json`（12 筆官方／獨立手算／邊界回歸 Oracle + 6 項 R230 probes）。
+  - 經 `regional-calc.mjs --upgrade ch-lohn-netto` 編譯產出單庫自包含 `calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/calculator-kit.lock.json`、`tools/batch-profile.json`、`tools/batch-probes.mjs`。
+  - `calc.js` 改寫為 Single-Engine 薄適配層（100% 委派 `CalculatorKit.createCalculatorEngine(CalculatorDescriptor)`），保留全部既有相容常數與函式，並新增標準 `LAW_META`、`STORAGE_KEYS`、`isValidStateV2`、`evaluateStrict`。
+  - `app.js` 保留既有 `syncAmountRange`（`CH-LOHN-NETTO-P1-001`）與全套操作，儲存層升級為 `CalculatorKit.createRevisionSafeStorage`（保留原鍵 `ch-lohn-netto.state.v1` 雙向無損鏡像至 `ch-lohn-netto.state.v2`），並補齊跨過 `LAW_META.reviewDue` 之低調黃條（維持開放試算）。
+  - `sw.js`、`index.html`、`offline.html` 同步納入 `calc-kit.js` 與 `calc-descriptor.js`；維持 `manifest.webmanifest` 原識別與 `v003` 進版。
+  - **視覺升級**：桌機 `>= 900px` 雙欄一屏（`1280×800`, `scrollH=800`, `mainBottom=786`, 零捲動）；手機 `390×844` `<header>` 單行緊湊 `44px`、Hero 置頂、全部按鈕 ≥ 44×44px。
+- **Parity Matrix（零功能閹割）**：
+  - `preserved`：`Annual / Monthly ×12 / Monthly ×13`、`syncAmountRange` 步距 1000、BVG 年齡 4 檔與 3 方案切換、NBU/KTG 開關與微調、SVG 比例條、Payslip 表格、Copy Summary、Reset+Undo Toast（`popover="manual"`）、`de`/`en` 雙語與回退、`#language`/`#share`/`#moreApps` 彈窗配置、離線單檔與雙快取 SW。
+  - `improved`：BigInt `rappen` 精確 `round2` HALF_UP（修正舊版未逐項 round2 之 380 筆 0.01 CHF 誤差）、`LAW_META` + `reviewDue` 黃條、R245 跨分頁安全 `createRevisionSafeStorage`（v1↔v2 無損遷移鏡像）、桌機雙欄一屏與手機 `44px` 緊湊頁首。
+  - `corrected`：**Art. 2 Abs. 1 BVG 進入門檻等號邊界缺陷**——舊版 `calc.js` 誤用 `< 22680`（`22,680` 錯扣 `CHF 189.00`）；現依 Fedlex 原文改為嚴格大於 `> 22680`（`<= 22,680` 為 `0`，年淨薪 `CHF 20,933.64`，與 `tax-CH-law` 證據完全吻合；`22,681` 起協調薪資 `3,780`、`BVG CHF 189.00`）。
+- **驗收證據（全綠）**：
+  - `check-law-spec.mjs ch-lohn-netto --require-r0-verified`：PASS（`R0-VERIFIED`, 4 官方來源, 6 spot checks, 3 log rows）
+  - 三方對拍（舊版 `calc.js` × 新版 `calculator-kit` × 獨立 Oracle，**1,500 組**）：`passed: true`, `matched: 1117`, `oracleVerifiedCount: 408`, `invariantCheckedCount: 6000`, `regressions: 0`, `bothWrong: 0`, `unresolved: 0`, `invariantFailures: 0`, `legacyBugsFixedCount: 383`（3 筆 BVG 22680 邊界 + 380 筆 round2 精度）
+  - 變形測試：7/7；雙向遷移與回退演練：PASS；損毀 v2 保護：`corrupt-v2-preserved`；突變測試：`CH-M1..CH-M4` 4/4 + 通用目錄 `M01..M13` 13/13 攔截（`M14` 因無反推功能 N/A）
+  - `node --test tools/verify.mjs`：20/20 PASS
+  - `verify-calc-app.mjs ch-lohn-netto --require-law-spec --smoke`：PASS（`oracleCount: 12`, `r230Checks: 6`, `stability-lint --strict`: 0 error / 0 warn, `stability-smoke`: 8/8 gates）
+  - Chrome 實測截圖自評（評審團 2.1）：**94 / 100**（0 P0 / 0 P1；桌機 `1280×800` `scrollH=800`、`headerH=44`、`mainBottom=786`；手機 `390×844` `scrollW=390`、`headerH=44`、`smallBtns=[]`；`ui-22680` 顯示 `−CHF 0` / `CHF 20'934`；瀏覽器 `v1→v2` 遷移 `synchronized`；`file://offline.html` PASS）
+- **發布與待辦**：依 `R162` 乾淨提交 `v003` 並推送 `origin/main` + `publish-app.mjs ch-lohn-netto --sync --queue`；後續獨立安排 **2027 跨年 BVG 新門檻 ruleSet**（`23'040 / 26'880 / 92'160 / 65'280 / 3'840`）與轉正前語系（如 `fr`/`it`）。
